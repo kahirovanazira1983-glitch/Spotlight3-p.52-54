@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Reader & Activities: The Toy Soldier (Spotlight 3, Module 3, pp. 52–54)</title>
+<style>
+  :root {
+    --bg: #cdd8e3;
+    --card: #f5f8fb;
+    --ink: #243240;
+    --muted: #5a6c7d;
+    --accent: #6c87a3;
+    --accent2: #4a6582;
+    --gold: #d6c38d;
+    --highlight: #f7e694;
+    --border: #c2cfdc;
+    --ok: #4f7868;
+    --ok-bg: #dcebe5;
+    --err: #b55a5a;
+    --err-bg: #f5dfdf;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #c6d3e0 0%, #dae3ec 50%, #c8d5e2 100%);
+    min-height: 100vh;
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+  }
+  .reader-shell {
+    width: 100%;
+    max-width: 780px;
+    background: var(--card);
+    border-radius: 22px;
+    box-shadow: 0 12px 32px rgba(36, 50, 64, 0.14);
+    border: 2px solid #b5c4d3;
+    overflow: hidden;
+  }
+  .top-banner {
+    background: linear-gradient(135deg, #4b6582 0%, #374c63 100%);
+    color: #f3f7fa;
+    padding: 18px 22px;
+    text-align: center;
+  }
+  .badge {
+    display: inline-block;
+    background: #c7d6e6;
+    color: #21303f;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .top-banner h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: 0.5px;
+  }
+  .top-banner p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    opacity: 0.92;
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 20px;
+    background: #e6edf4;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    justify-content: space-between;
+  }
+  .page-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tab-btn {
+    border: 1.5px solid #bccad8;
+    background: #fafcfe;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .tab-btn.active {
+    background: #5b7896;
+    color: #fff;
+    border-color: #5b7896;
+  }
+  .tab-btn.activities-tab.active {
+    background: #425a75;
+    border-color: #425a75;
+  }
+  .audio-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .icon-btn {
+    background: var(--accent2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .icon-btn.secondary {
+    background: #6d849c;
+  }
+  .icon-btn.success {
+    background: #4b6c8c;
+  }
+  .icon-btn:active { transform: scale(0.97); }
+  .book-page {
+    padding: 24px 26px 28px;
+    position: relative;
+    background: #f5f8fb;
+  }
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px dashed var(--border);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .page-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: #3f5873;
+  }
+  .page-num {
+    font-size: 12px;
+    font-weight: 700;
+    background: #e1eaf2;
+    color: #3f5873;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+  .stanza-block {
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #ebf1f6;
+    border: 1px solid #cedae6;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .stanza-block.speaking {
+    background: #f8f2d8;
+    border-color: #d6c07a;
+  }
+  .stanza-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .speaker {
+    font-family: 'Segoe UI', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    color: #46617d;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .say-stanza-btn {
+    background: #dce6f0;
+    color: #395069;
+    border: none;
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .say-stanza-btn:hover {
+    background: #cddbe8;
+  }
+  .verse-line {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 21px;
+    line-height: 2.3;
+    color: #212e3b;
+  }
+  .word {
+    position: relative;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 6px;
+    transition: background 0.15s;
+    display: inline-block;
+  }
+  .word:hover {
+    background: #f7ecc1;
+  }
+  .word.selected {
+    background: var(--highlight);
+    box-shadow: 0 2px 0 #cbb85e;
+    font-weight: bold;
+    z-index: 10;
+  }
+  .word.saved-dot {
+    border-bottom: 2px dotted #5b7896;
+  }
+  .inline-tip {
+    position: absolute;
+    bottom: calc(100% + 7px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #2f4359;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    padding: 5px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+    animation: popUp 0.14s ease-out;
+  }
+  .inline-tip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 6px;
+    border-style: solid;
+    border-color: #2f4359 transparent transparent transparent;
+  }
+  @keyframes popUp {
+    from { opacity: 0; transform: translate(-50%, 4px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+  .mini-bar {
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Стили для страницы заданий Activities Module 3 (стр. 54) */
+  .ex-card {
+    background: #ebf1f6;
+    border: 1.5px solid #cbd7e3;
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+  }
+  .ex-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+    margin: 0 0 14px;
+  }
+  .ex-num {
+    background: #5b7896;
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  /* Упражнение 1: Собери команду из перепутанных слов */
+  .scramble-row {
+    background: #fafcfe;
+    border: 1.5px solid #ccd8e4;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .scramble-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .scramble-hint {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .chips-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .word-chip {
+    background: #e2ebf3;
+    border: 1.5px solid #b5c6d6;
+    color: #2c3e50;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .word-chip:hover {
+    background: #d3e0ec;
+  }
+  .scramble-input-wrap {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .scramble-input {
+    flex: 1;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #212e3b;
+    background: #f4f8fb;
+    border: 1.5px solid #bac8d6;
+    border-radius: 9px;
+    padding: 6px 12px;
+    outline: none;
+  }
+  .scramble-input.ok {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+    color: #2d4a3f;
+  }
+  .scramble-input.err {
+    background: var(--err-bg);
+    border-color: var(--err);
+    color: #6e2c2c;
+  }
+  .clear-mini-btn {
+    background: #e4ecf3;
+    border: 1px solid #bccad8;
+    color: #425a75;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Упражнение 2: Выбери правильный перевод */
+  .match-row {
+    background: #fafcfe;
+    border: 1.5px solid #ccd8e4;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .match-en {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #212e3b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .match-select {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #364c63;
+    background: #ebf1f6;
+    border: 1.5px solid #bac8d6;
+    border-radius: 9px;
+    padding: 6px 10px;
+    cursor: pointer;
+    outline: none;
+    min-width: 240px;
+  }
+  .match-select.ok {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+    color: #2d4a3f;
+  }
+  .match-select.err {
+    background: var(--err-bg);
+    border-color: var(--err);
+    color: #6e2c2c;
+  }
+
+  /* Упражнение 3: Игра «Повторяй за водящим!» */
+  .simon-box {
+    background: #fafcfe;
+    border: 1.5px solid #ccd8e4;
+    border-radius: 14px;
+    padding: 16px 18px;
+    text-align: center;
+  }
+  .simon-cmd-display {
+    background: #ebf1f6;
+    border: 2px dashed #adc0d1;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .simon-en {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: #3b536e;
+    margin-bottom: 4px;
+  }
+  .simon-ru {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .simon-btns {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .simon-cmd-btn {
+    background: #e2ebf3;
+    border: 1.5px solid #b5c6d6;
+    color: #2c3e50;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .simon-cmd-btn:hover {
+    background: #d3e0ec;
+  }
+
+  .ex-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .feedback-msg {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .footer-bar {
+    background: #374c63;
+    color: #edf3f8;
+    padding: 14px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .vocab-drawer {
+    background: #ebf1f6;
+    border-top: 2px solid var(--border);
+    padding: 16px 24px;
+    display: none;
+  }
+  .vocab-drawer.open { display: block; }
+  .vocab-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .chip {
+    background: #fafcfe;
+    border: 1px solid #b8c7d6;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="reader-shell">
+  <div class="top-banner">
+    <div class="badge">Spotlight 3 • Module 3 • pp. 52–54</div>
+    <h1>The Toy Soldier — Чтение и задания</h1>
+    <p>Нажимай на слова для перевода прямо над словом (с. 52–53) и выполняй задания (с. 54)!</p>
+  </div>
+
+  <div class="controls-bar">
+    <div class="page-tabs" id="pageTabs"></div>
+    <div class="audio-controls" id="audioControls">
+      <button class="icon-btn" id="readAllBtn">🔊 Читать всё</button>
+      <button class="icon-btn secondary" id="slowToggleBtn">🐢 Медленно: ВЫКЛ</button>
+    </div>
+  </div>
+
+  <div class="book-page" id="bookPage">
+    <div class="page-header">
+      <div class="page-title" id="pageTitle">The Toy Soldier (Весь разворот, с. 52–53)</div>
+      <div class="page-num" id="pageNum">Module 3 • pp. 52–53</div>
+    </div>
+
+    <div id="mainContent"></div>
+
+    <div class="mini-bar" id="readerMiniBar">
+      <span id="statusHint">👆 Нажми на любое слово в стихотворении</span>
+      <button class="icon-btn secondary" id="saveWordBtn" style="display:none;">⭐ В мой словарик</button>
+    </div>
+  </div>
+
+  <div class="vocab-drawer" id="vocabDrawer">
+    <strong>⭐ Мой словарик (<span id="vocabCount">0</span>):</strong>
+    <div class="vocab-chips" id="vocabChips"></div>
+  </div>
+
+  <div class="footer-bar">
+    <span>Изучено слов: <strong id="clickedCount">0</strong> • Выполнено заданий: <strong id="tasksDoneCount">0 / 2</strong></span>
+    <button class="icon-btn" id="toggleVocabBtn">📖 Открыть мой словарик</button>
+  </div>
+</div>
+
+<script>
+const dictionary = {
+  "sam": "Сэм (имя)",
+  "follow": "следуй / следуйте",
+  "me": "за мной / мне",
+  "march": "маршируй / маршируйте",
+  "if": "если",
+  "you": "ты / вы",
+  "can": "можешь / можете",
+  "swing": "маши / машите",
+  "your": "своими / твоими / вашими",
+  "arms": "руками",
+  "and": "и / а",
+  "count": "считай / считайте",
+  "to": "до",
+  "ten": "десяти",
+  "one": "один / раз",
+  "two": "два",
+  "three": "три",
+  "come": "пойдёмте / давайте / выйти",
+  "on": "(вперёд)",
+  "everyone": "все",
+  "hooray": "ура",
+  "it's": "это (есть)",
+  "the": "(артикль)",
+  "end": "конец",
+  "of": "(предлог родит. падежа)",
+  "day": "дня / день",
+  "time": "время",
+  "for": "для",
+  "us": "нас",
+  "out": "наружу",
+  "play": "играть / поиграть",
+  "now": "сейчас / теперь",
+  "is": "есть / подходит",
+  "finishing": "заканчивается",
+  "toys": "игрушки",
+  "can't": "не могут",
+  "oh": "ох / ой",
+  "dear": "боже / дорогие (увы)",
+  "it": "он (день)"
+};
+
+const views = [
+  {
+    type: "reader",
+    tab: "📖 Разворот (с. 52–53)",
+    title: "The Toy Soldier (Весь текст, с. 52–53)",
+    num: "Module 3 • pp. 52–53",
+    stanzas: [
+      {
+        speaker: "Sam:",
+        lines: [
+          "Follow me, follow me,",
+          "March if you can!",
+          "Swing your arms",
+          "And count to ten!",
+          "One, two,",
+          "One, two, three!",
+          "Come on, everyone,",
+          "Follow me! Follow me!"
+        ]
+      },
+      {
+        speaker: "All:",
+        lines: [
+          "Hooray! Hooray!",
+          "It's the end of the day –",
+          "It's time for us",
+          "To come out and play!"
+        ]
+      },
+      {
+        speaker: "Narrator:",
+        lines: [
+          "And now the day",
+          "Is finishing!",
+          "The toys can't march,",
+          "Oh dear, oh dear!"
+        ]
+      }
+    ]
+  },
+  {
+    type: "reader",
+    tab: "📄 Стр. 52 (Sam & All)",
+    title: "Страница 52: Сэм командует парадом",
+    num: "Module 3 • p. 52",
+    stanzas: [
+      {
+        speaker: "Sam:",
+        lines: [
+          "Follow me, follow me,",
+          "March if you can!",
+          "Swing your arms",
+          "And count to ten!",
+          "One, two,",
+          "One, two, three!",
+          "Come on, everyone,",
+          "Follow me! Follow me!"
+        ]
+      },
+      {
+        speaker: "All:",
+        lines: [
+          "Hooray! Hooray!",
+          "It's the end of the day –",
+          "It's time for us",
+          "To come out and play!"
+        ]
+      }
+    ]
+  },
+  {
+    type: "reader",
+    tab: "📄 Стр. 53 (Narrator)",
+    title: "Страница 53: День заканчивается",
+    num: "Module 3 • p. 53",
+    stanzas: [
+      {
+        speaker: "Narrator:",
+        lines: [
+          "And now the day",
+          "Is finishing!",
+          "The toys can't march,",
+          "Oh dear, oh dear!"
+        ]
+      }
+    ]
+  },
+  {
+    type: "activities",
+    tab: "✏️ Задания (с. 54)",
+    title: "Activities Module 3: The Toy Soldier",
+    num: "Module 3 • p. 54"
+  }
+];
+
+let currentView = 0;
+let slowMode = false;
+let clickedWords = new Set();
+let savedWords = new Map();
+let completedTasks = new Set();
+
+function updateTasksProgress() {
+  document.getElementById('tasksDoneCount').textContent = `${completedTasks.size} / 2`;
+}
+
+function speak(text, onEnd) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-GB';
+  utter.rate = slowMode ? 0.65 : 0.9;
+  utter.pitch = 1.05;
+  if (onEnd) utter.onend = onEnd;
+  window.speechSynthesis.speak(utter);
+}
+
+function cleanWord(raw) {
+  return raw.toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, '');
+}
+
+function renderTabs() {
+  const tabs = document.getElementById('pageTabs');
+  tabs.innerHTML = '';
+  views.forEach((v, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (v.type === 'activities' ? ' activities-tab' : '') + (idx === currentView ? ' active' : '');
+    btn.textContent = v.tab;
+    btn.onclick = () => {
+      window.speechSynthesis.cancel();
+      currentView = idx;
+      renderTabs();
+      renderView();
+    };
+    tabs.appendChild(btn);
+  });
+}
+
+function renderView() {
+  const v = views[currentView];
+  document.getElementById('pageTitle').textContent = v.title;
+  document.getElementById('pageNum').textContent = v.num;
+
+  const container = document.getElementById('mainContent');
+  container.innerHTML = '';
+
+  const audioControls = document.getElementById('audioControls');
+  const readerMiniBar = document.getElementById('readerMiniBar');
+
+  if (v.type === 'reader') {
+    audioControls.style.display = 'flex';
+    readerMiniBar.style.display = 'flex';
+    document.getElementById('saveWordBtn').style.display = 'none';
+    document.getElementById('statusHint').textContent = '👆 Нажми на любое слово в стихотворении';
+    renderReaderContent(v, container);
+  } else {
+    audioControls.style.display = 'none';
+    readerMiniBar.style.display = 'none';
+    renderActivitiesContent(container);
+  }
+}
+
+function renderReaderContent(v, container) {
+  v.stanzas.forEach((stanza, sIdx) => {
+    const block = document.createElement('div');
+    block.className = 'stanza-block';
+    block.id = 'stanza-' + sIdx;
+
+    const top = document.createElement('div');
+    top.className = 'stanza-top';
+
+    const sp = document.createElement('span');
+    sp.className = 'speaker';
+    sp.textContent = stanza.speaker;
+    top.appendChild(sp);
+
+    const sayStanza = document.createElement('button');
+    sayStanza.className = 'say-stanza-btn';
+    sayStanza.textContent = '🔊 Озвучить отрывок';
+    sayStanza.onclick = (e) => {
+      e.stopPropagation();
+      clearSelection();
+      document.querySelectorAll('.stanza-block').forEach(b => b.classList.remove('speaking'));
+      block.classList.add('speaking');
+      speak(stanza.lines.join(' '), () => block.classList.remove('speaking'));
+    };
+    top.appendChild(sayStanza);
+
+    block.appendChild(top);
+
+    stanza.lines.forEach(lineStr => {
+      const lineDiv = document.createElement('div');
+      lineDiv.className = 'verse-line';
+
+      const tokens = lineStr.split(/(\s+)/);
+      tokens.forEach(tok => {
+        if (/^\s+$/.test(tok)) {
+          lineDiv.appendChild(document.createTextNode(tok));
+        } else {
+          const span = document.createElement('span');
+          span.className = 'word';
+          const key = cleanWord(tok);
+          if (savedWords.has(key)) span.classList.add('saved-dot');
+          span.textContent = tok;
+          span.onclick = (e) => {
+            e.stopPropagation();
+            handleWordClick(span, tok, key);
+          };
+          lineDiv.appendChild(span);
+        }
+      });
+
+      block.appendChild(lineDiv);
+    });
+
+    container.appendChild(block);
+  });
+}
+
+function renderActivitiesContent(container) {
+  const ex1Items = [
+    { num: 1, scrambled: ["ten!", "Count", "to"], ans: "Count to ten!" },
+    { num: 2, scrambled: ["your", "Swing", "arms!"], ans: "Swing your arms!" },
+    { num: 3, scrambled: ["can!", "you", "March", "if"], ans: "March if you can!" },
+    { num: 4, scrambled: ["me!", "Follow"], ans: "Follow me!" }
+  ];
+
+  const ex1Card = document.createElement('div');
+  ex1Card.className = 'ex-card';
+  ex1Card.innerHTML = `
+    <div class="ex-title">
+      <span class="ex-num">1</span>
+      <span>Отгадай команду (нажимай на слова по порядку или впиши фразу).</span>
+    </div>
+  `;
+
+  ex1Items.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'scramble-row';
+
+    const top = document.createElement('div');
+    top.className = 'scramble-top';
+
+    const label = document.createElement('span');
+    label.className = 'scramble-hint';
+    label.textContent = `${item.num}. Перепутанные слова:`;
+    top.appendChild(label);
+
+    const pool = document.createElement('div');
+    pool.className = 'chips-pool';
+
+    const inputWrap = document.createElement('div');
+    inputWrap.className = 'scramble-input-wrap';
+
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'scramble-input';
+    inp.placeholder = 'Собери команду...';
+    inp.dataset.ans = item.ans.toLowerCase().replace(/!$/, '');
+
+    item.scrambled.forEach(w => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'word-chip';
+      chip.textContent = w;
+      chip.onclick = () => {
+        const cur = inp.value.trim();
+        inp.value = cur ? (cur + ' ' + w) : w;
+        inp.classList.remove('ok', 'err');
+      };
+      pool.appendChild(chip);
+    });
+
+    top.appendChild(pool);
+    row.appendChild(top);
+
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'clear-mini-btn';
+    clearBtn.textContent = '↺ Сброс';
+    clearBtn.onclick = () => {
+      inp.value = '';
+      inp.classList.remove('ok', 'err');
+    };
+
+    const sayBtn = document.createElement('button');
+    sayBtn.type = 'button';
+    sayBtn.className = 'say-stanza-btn';
+    sayBtn.textContent = '🔊';
+    sayBtn.onclick = () => speak(item.ans);
+
+    inputWrap.appendChild(inp);
+    inputWrap.appendChild(clearBtn);
+    inputWrap.appendChild(sayBtn);
+    row.appendChild(inputWrap);
+
+    ex1Card.appendChild(row);
+  });
+
+  const ex1Actions = document.createElement('div');
+  ex1Actions.className = 'ex-actions';
+  ex1Actions.innerHTML = `
+    <button class="icon-btn success" id="checkEx1Btn">✅ Проверить команды</button>
+    <span class="feedback-msg" id="ex1Feedback"></span>
+  `;
+  ex1Card.appendChild(ex1Actions);
+  container.appendChild(ex1Card);
+
+  document.getElementById('checkEx1Btn').onclick = () => {
+    const inputs = ex1Card.querySelectorAll('.scramble-input');
+    let okCount = 0;
+    inputs.forEach(inp => {
+      inp.classList.remove('ok', 'err');
+      const cleaned = inp.value.trim().toLowerCase().replace(/[!?.]+$/g, '').replace(/\s+/g, ' ');
+      if (cleaned === inp.dataset.ans) {
+        inp.classList.add('ok');
+        okCount++;
+      } else {
+        inp.classList.add('err');
+      }
+    });
+    const fb = document.getElementById('ex1Feedback');
+    if (okCount === inputs.length) {
+      fb.style.color = '#2d4a3f';
+      fb.textContent = '🎉 Отлично! Все 4 команды отгаданы верно!';
+      completedTasks.add(1);
+      updateTasksProgress();
+    } else {
+      fb.style.color = '#6e2c2c';
+      fb.textContent = `Правильно: ${okCount} из ${inputs.length}. Исправь красные поля!`;
+    }
+  };
+
+  const ex2Items = [
+    { num: 1, en: "Follow me!", ans: "c" },
+    { num: 2, en: "Count to ten!", ans: "d" },
+    { num: 3, en: "March if you can!", ans: "a" },
+    { num: 4, en: "Swing your arms!", ans: "b" }
+  ];
+
+  const ex2Card = document.createElement('div');
+  ex2Card.className = 'ex-card';
+  ex2Card.innerHTML = `
+    <div class="ex-title">
+      <span class="ex-num">2</span>
+      <span>Выбери правильный перевод (a–d).</span>
+    </div>
+  `;
+
+  ex2Items.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'match-row';
+
+    const left = document.createElement('div');
+    left.className = 'match-en';
+    left.innerHTML = `<span>${item.num}. ${item.en}</span>`;
+
+    const sayBtn = document.createElement('button');
+    sayBtn.type = 'button';
+    sayBtn.className = 'say-stanza-btn';
+    sayBtn.textContent = '🔊';
+    sayBtn.onclick = () => speak(item.en);
+    left.appendChild(sayBtn);
+
+    const sel = document.createElement('select');
+    sel.className = 'match-select';
+    sel.dataset.ans = item.ans;
+    sel.innerHTML = `
+      <option value="">Выбери перевод...</option>
+      <option value="a">a) Маршируйте, если можете!</option>
+      <option value="b">b) Машите руками!</option>
+      <option value="c">c) Следуйте за мной!</option>
+      <option value="d">d) Считайте до 10!</option>
+    `;
+
+    row.appendChild(left);
+    row.appendChild(sel);
+    ex2Card.appendChild(row);
+  });
+
+  const ex2Actions = document.createElement('div');
+  ex2Actions.className = 'ex-actions';
+  ex2Actions.innerHTML = `
+    <button class="icon-btn success" id="checkEx2Btn">✅ Проверить перевод</button>
+    <span class="feedback-msg" id="ex2Feedback"></span>
+  `;
+  ex2Card.appendChild(ex2Actions);
+  container.appendChild(ex2Card);
+
+  document.getElementById('checkEx2Btn').onclick = () => {
+    const selects = ex2Card.querySelectorAll('.match-select');
+    let okCount = 0;
+    selects.forEach(sel => {
+      sel.classList.remove('ok', 'err');
+      if (sel.value === sel.dataset.ans) {
+        sel.classList.add('ok');
+        okCount++;
+      } else {
+        sel.classList.add('err');
+      }
+    });
+    const fb = document.getElementById('ex2Feedback');
+    if (okCount === selects.length) {
+      fb.style.color = '#2d4a3f';
+      fb.textContent = '🎉 Супер! Весь перевод выбран верно (1–c, 2–d, 3–a, 4–b)!';
+      completedTasks.add(2);
+      updateTasksProgress();
+    } else {
+      fb.style.color = '#6e2c2c';
+      fb.textContent = `Правильно: ${okCount} из ${selects.length}. Исправь красные строки!`;
+    }
+  };
+
+  const simonCommands = [
+    { en: "Follow me!", ru: "Следуйте за мной! (Иди за водящим)" },
+    { en: "March if you can!", ru: "Маршируйте, если можете! (Маршируй на месте)" },
+    { en: "Swing your arms!", ru: "Машите руками! (Размахивай руками)" },
+    { en: "Count to ten! One, two, three...", ru: "Считайте до 10! (Считай вслух по-английски)" }
+  ];
+
+  const ex3Card = document.createElement('div');
+  ex3Card.className = 'ex-card';
+  ex3Card.innerHTML = `
+    <div class="ex-title">
+      <span class="ex-num">3</span>
+      <span>Игра: «Повторяй за водящим!» (нажми на команду или выбери случайную).</span>
+    </div>
+    <div class="simon-box">
+      <div class="simon-cmd-display">
+        <div class="simon-en" id="simonEn">Follow me!</div>
+        <div class="simon-ru" id="simonRu">Следуйте за мной! (Нажми кнопку ниже, чтобы услышать команду)</div>
+      </div>
+      <div class="simon-btns" id="simonBtns"></div>
+      <div style="margin-top:12px;">
+        <button type="button" class="icon-btn" id="randomSimonBtn">🎲 Случайная команда водящего</button>
+      </div>
+    </div>
+  `;
+  container.appendChild(ex3Card);
+
+  const simonBtnsBox = document.getElementById('simonBtns');
+  simonCommands.forEach(cmd => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'simon-cmd-btn';
+    b.textContent = '🔊 ' + cmd.en;
+    b.onclick = () => {
+      document.getElementById('simonEn').textContent = cmd.en;
+      document.getElementById('simonRu').textContent = cmd.ru;
+      speak(cmd.en);
+    };
+    simonBtnsBox.appendChild(b);
+  });
+
+  document.getElementById('randomSimonBtn').onclick = () => {
+    const pick = simonCommands[Math.floor(Math.random() * simonCommands.length)];
+    document.getElementById('simonEn').textContent = pick.en;
+    document.getElementById('simonRu').textContent = pick.ru;
+    speak(pick.en);
+  };
+}
+
+function clearSelection() {
+  document.querySelectorAll('.word.selected').forEach(w => {
+    w.classList.remove('selected');
+    const oldTip = w.querySelector('.inline-tip');
+    if (oldTip) oldTip.remove();
+  });
+}
+
+function handleWordClick(el, rawToken, key) {
+  clearSelection();
+  el.classList.add('selected');
+
+  const displayWord = rawToken.replace(/^[^a-zA-Z']+|[^a-zA-Z']+$/g, '') || rawToken;
+  const ruTranslation = dictionary[key] || 'перевод';
+
+  const tip = document.createElement('span');
+  tip.className = 'inline-tip';
+  tip.textContent = ruTranslation;
+  el.appendChild(tip);
+
+  const rect = tip.getBoundingClientRect();
+  const shellRect = document.querySelector('.reader-shell').getBoundingClientRect();
+  if (rect.left < shellRect.left + 8) {
+    tip.style.left = '0';
+    tip.style.transform = 'translateX(0)';
+  } else if (rect.right > shellRect.right - 8) {
+    tip.style.left = 'auto';
+    tip.style.right = '0';
+    tip.style.transform = 'translateX(0)';
+  }
+
+  clickedWords.add(key);
+  document.getElementById('clickedCount').textContent = clickedWords.size;
+  document.getElementById('statusHint').textContent = `Выбрано: ${displayWord} — ${ruTranslation}`;
+
+  const saveBtn = document.getElementById('saveWordBtn');
+  saveBtn.style.display = 'inline-flex';
+  saveBtn.onclick = (e) => {
+    e.stopPropagation();
+    savedWords.set(key, { en: displayWord, ru: ruTranslation });
+    el.classList.add('saved-dot');
+    updateVocabDrawer();
+  };
+
+  speak(displayWord);
+}
+
+document.getElementById('bookPage').onclick = () => {
+  if (views[currentView].type !== 'reader') return;
+  clearSelection();
+  document.getElementById('saveWordBtn').style.display = 'none';
+  document.getElementById('statusHint').textContent = '👆 Нажми на любое слово в стихотворении';
+};
+
+function updateVocabDrawer() {
+  document.getElementById('vocabCount').textContent = savedWords.size;
+  const chips = document.getElementById('vocabChips');
+  chips.innerHTML = '';
+  savedWords.forEach((val) => {
+    const c = document.createElement('span');
+    c.className = 'chip';
+    c.textContent = `${val.en} — ${val.ru} 🔊`;
+    c.onclick = () => speak(val.en);
+    chips.appendChild(c);
+  });
+}
+
+document.getElementById('readAllBtn').onclick = () => {
+  clearSelection();
+  const v = views[currentView];
+  if (v.type !== 'reader') return;
+  let idx = 0;
+  function nextStanza() {
+    document.querySelectorAll('.stanza-block').forEach(b => b.classList.remove('speaking'));
+    if (idx >= v.stanzas.length) return;
+    const block = document.getElementById('stanza-' + idx);
+    if (block) block.classList.add('speaking');
+    const text = v.stanzas[idx].lines.join(' ');
+    idx++;
+    speak(text, nextStanza);
+  }
+  nextStanza();
+};
+
+document.getElementById('slowToggleBtn').onclick = function() {
+  slowMode = !slowMode;
+  this.textContent = slowMode ? '🐢 Медленно: ВКЛ' : '🐢 Медленно: ВЫКЛ';
+};
+
+document.getElementById('toggleVocabBtn').onclick = function() {
+  const drawer = document.getElementById('vocabDrawer');
+  drawer.classList.toggle('open');
+  this.textContent = drawer.classList.contains('open') ? '📖 Скрыть словарик' : '📖 Открыть мой словарик';
+};
+
+renderTabs();
+renderView();
+</script>
+</body>
+</html>
